@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet - Depositar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <h2 class="mb-4">Depositar</h2>
+    <div id="msg" class="mb-3" style="display:none;"></div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form id="depositForm">
+          <div class="mb-3">
+            <label for="amount" class="form-label">Monto a depositar</label>
+            <input type="number" id="amount" class="form-control" placeholder="Ingrese el monto" min="1">
+          </div>
+          <div class="d-grid d-md-flex gap-2">
+            <button type="submit" class="btn btn-success">Realizar depósito</button>
+            <a href="menu.html" class="btn btn-outline-secondary">Volver al Menú Principal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    $(document).ready(function() {
+      const $msg = $('#msg');
+      const $form = $('#depositForm');
+      
+      $form.on('submit', function(e) {
+        e.preventDefault();
+        const monto = Number($('#amount').val());
+        if (!monto || monto <= 0) {
+          $msg.stop().fadeOut(200, function() {
+            $msg.removeClass('alert-success').addClass('alert alert-danger')
+                .text('Ingrese un monto válido.').fadeIn(400);
+          });
+          return;
+        }
+        
+        let balance = Number(localStorage.getItem('balance') || 0);
+        balance += monto;
+        localStorage.setItem('balance', balance);
+        
+        let movimientos = JSON.parse(localStorage.getItem('transactions') || '[]');
+        movimientos.push({
+          tipo: 'Depósito',
+          monto: monto,
+          fecha: new Date().toLocaleString()
+        });
+        localStorage.setItem('transactions', JSON.stringify(movimientos));
+        
+        $msg.stop().fadeOut(200, function() {
+          $msg.removeClass('alert-danger').addClass('alert alert-success')
+              .text('Depósito realizado. Redirigiendo al menú...').fadeIn(400);
+        });
+        
+        setTimeout(() => window.location.href = 'menu.html', 1000);
+      });
+    });
+  </script>
+</body>
+</html>
